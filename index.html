@@ -94,6 +94,7 @@ nav .l:hover{color:var(--ndt)}
 #card .big{font-size:42px;line-height:1;margin-top:16px;color:#c4164d;font-weight:500}#card .cap{font-size:14px;margin-top:4px}
 #card .x{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:24px;line-height:1;border-radius:99px}#card .x:hover{background:#f6f0f2}
 .mix{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-top:14px;background:#ece5e8}.mix b{background:#dd1f5c}.mix i{background:#f7b900}
+.nogl .dock,.nogl .tool,.nogl .say .pill{display:none!important}.nogl #wait{left:46%;right:20px;font-size:18px;text-align:center}@media(max-width:1000px){.nogl #wait{left:20px;top:45%}}
 .dock{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:center;pointer-events:none}
 .tabs{box-shadow:0 2px 14px #5a0a2533;display:flex;gap:2px;padding:4px;background:#fff;color:#1e1a1c;border-radius:99px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
@@ -154,6 +155,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:8px;bac
 .key span{display:inline-flex;align-items:center;gap:8px}.key i{width:12px;height:12px;border-radius:9px;background:var(--c)}.key .pipe{width:24px;height:6px}
 .note{margin:12px 12px 0;font-size:14px;line-height:1.5;color:var(--mut);max-width:86ch}
 @media(max-width:1000px){.ctl{grid-template-columns:repeat(4,1fr)}.ctl>div:nth-of-type(-n+2){grid-column:span 2;border-bottom:1px solid var(--line)}.ctl>div:nth-of-type(3){border-left:0}}
+@media(min-width:1001px) and (max-width:1120px),(min-width:561px) and (max-width:720px){.ctl output,.ctl strong{font-size:25px}}
 @media(max-width:560px){.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.ctl>div{padding:14px 14px 12px}.ctl>div:nth-of-type(2){border-left:0}.ctl>div:nth-of-type(5){border-left:0}.ctl>div:nth-of-type(n+5){border-top:1px solid var(--line)}.ctl output,.ctl strong{font-size:26px}}
 </style>
 <main>
@@ -630,7 +632,7 @@ const hot=self.claude?.hot;hot?.snapshot?.(()=>({i:A.i,n:A.n,en:A.en}));hot?.rea
 const $=s=>document.getElementById(s),A=self.app,t=A.t,panel=$('panel'),cv=$('gl');
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let gl;try{gl=self.THREE&&new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:!!self.FILM})}catch{}
-if(!gl)$('wait').textContent=t('Browser ini tidak dapat menampilkan model 3D. Data di bawah tetap bisa dibuka.','This browser cannot show the 3D model. The data below still works.');
+if(!gl)panel.classList.add('nogl'),$('wait').textContent=t('Browser ini tidak dapat menampilkan model 3D. Data di bawah tetap bisa dibuka.','This browser cannot show the 3D model. The data below still works.');
 else{
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,k)=>a+(b-a)*k,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 THREE.ColorManagement.legacyMode=false;gl.outputEncoding=THREE.sRGBEncoding;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -844,7 +846,7 @@ function setFrame(c,h){let i=0;for(const x of[-1,1])for(const y of[-1,1])for(con
 /* ---- kamera ---- */
 const SEG={all:{c:[cx0,.6,0],h:[17.4,1.4,9.6],az:-.36,el:.62},co:{c:[-14.2,1.1,-3.3],h:[3.2,1.3,1.9],az:-.5,el:.52},sc:{c:[-2,1.1,-5],h:[8.4,1.5,3.4],az:-.3,el:.7},st:{c:[6.1,1.2,4.6],h:[5.4,1.6,3.6],az:.42,el:.62},re:{c:[-10.2,1.2,4.8],h:[8,1.6,3.6],az:-.34,el:.66},pg:{c:[-7.8,1.6,1.6],h:[4.2,1.9,4.6],az:-.3,el:.7}};
 let W=1,H=1,view={},goal={},seg='all',sel=null,touched=false,sway=0,moving=true;
-let rect=function(){const m=W<=760;if(seg=='all'&&!sel){const s=$('say'),top=s.offsetTop+s.offsetHeight+6;return W>1000?[W*.392,20,W-2,H-60]:[4,top,W-4,H-(m?78:72)]}
+let rect=function(){const m=W<=760;if(seg=='all'&&!sel){const s=$('say'),top=s.offsetTop+s.offsetHeight+6;return matchMedia('(min-width:1001px)').matches?[W*.392,20,W-2,H-60]:[4,Math.min(top,H-220),W-4,H-(m?78:72)]}
  return m?[14,60,W-14,H*.5]:[W>980?390:380,40,W-(W>980?84:66),H-96]}
 function aim(b,az,el){const[x0,y0_,x1,y1]=rect(),F=H/2/Math.tan(cam.fov*Math.PI/360),bk=V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),rt=V(Math.cos(az),0,-Math.sin(az)),up=V().crossVectors(bk,rt);let d=2;
  for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const v=V(x*b.h[0],y*b.h[1],z*b.h[2]),k=v.dot(bk);d=Math.max(d,Math.abs(v.dot(rt))*F/((x1-x0)/2)+k,Math.abs(v.dot(up))*F/((y1-y0_)/2)+k)}
@@ -1200,7 +1202,7 @@ function matrix(){
 function detail(){
   const x=H[hz],a=x.r[0]*x.r[1],b=x.s[0]*x.s[1],dl=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('hz').innerHTML=`<div class="hh"><h3>${hz+1}. ${L(x.a)}</h3><p class="rr">${tag(a)}<span aria-hidden="true">→</span><span class="vh">${t('menjadi','becomes')}</span>${tag(b)}</p></div><dl>${dl(t('Lokasi','Location'),L(x.o))}${dl(t('Penyebab','Cause'),L(x.c))}${dl(t('Akibat','Consequence'),L(x.e))}${dl(t('Pengaman saat ini','Existing safeguard'),L(x.g))}${dl(t('Rekomendasi','Recommendation'),L(x.m))}</dl>`;
-  $('h3d').hidden=!x.u;$('h3d').textContent=t(`Lihat ${x.u} di model 3D`,`See ${x.u} in the 3D model`);
+  $('h3d').hidden=!x.u||$('panel').classList.contains('nogl');$('h3d').textContent=t(`Lihat ${x.u} di model 3D`,`See ${x.u} in the 3D model`);
 }
 function work(){
   const hd=['No','Alat dan lokasi','Bahaya','Penyebab','Akibat','Pengaman saat ini','K × S','Rekomendasi','Target'],he=['No','Equipment and location','Hazard','Cause','Consequence','Existing safeguard','L × S','Recommendation','Target'];
