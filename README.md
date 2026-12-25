@@ -1,2 +1,2 @@
 # NdPrPurification
-Final Project of Chemical Engineering 
+Research Project of ITS Chemical Engineering 
